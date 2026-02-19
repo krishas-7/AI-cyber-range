@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="fas fa-shield-halved"></i>
+            AI CYBER RANGE
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="{{ url_for('register') }}"><i class="fas fa-user-plus"></i> Register</a>
+        </div>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>🛡️ AI Cyber Range</h1>
+    <p>Master cybersecurity through hands-on training with AI-powered feedback</p>
+    
+    <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem;">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> Get Started
+        </a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">
+            <i class="fas fa-user-plus"></i> Create Account
+        </a>
+    </div>
+</div>
+
+<div class="container" style="padding-bottom: 4rem;">
+    <h2 style="text-align: center; margin-bottom: 3rem; color: var(--primary);">
+        <i class="fas fa-flask"></i> Training Labs
+    </h2>
+    
+    <div class="grid grid-4">
+        <div class="lab-card">
+            <div class="lab-icon">💉</div>
+            <h3 class="lab-title">SQL Injection</h3>
+            <span class="lab-difficulty difficulty-beginner">Beginner</span>
+            <p class="lab-description">Learn to identify and exploit SQL injection vulnerabilities in web applications</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%;">Start Lab</a>
+        </div>
+        
+        <div class="lab-card">
+            <div class="lab-icon">⚡</div>
+            <h3 class="lab-title">XSS Attack</h3>
+            <span class="lab-difficulty difficulty-intermediate">Intermediate</span>
+            <p class="lab-description">Practice detecting and exploiting cross-site scripting vulnerabilities</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%;">Start Lab</a>
+        </div>
+        
+        <div class="lab-card">
+            <div class="lab-icon">🔑</div>
+            <h3 class="lab-title">Brute Force</h3>
+            <span class="lab-difficulty difficulty-beginner">Beginner</span>
+            <p class="lab-description">Simulate password brute force attacks and learn defense mechanisms</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%;">Start Lab</a>
+        </div>
+        
+        <div class="lab-card">
+            <div class="lab-icon">👑</div>
+            <h3 class="lab-title">Privilege Escalation</h3>
+            <span class="lab-difficulty difficulty-advanced">Advanced</span>
+            <p class="lab-description">Master privilege escalation techniques in controlled environments</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%;">Start Lab</a>
+        </div>
+    </div>
+    
+    <div style="margin-top: 4rem; text-align: center;">
+        <h2 style="color: var(--primary); margin-bottom: 2rem;">
+            <i class="fas fa-star"></i> Features
+        </h2>
+        <div class="grid grid-3">
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🤖</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">AI Assistant</h3>
+                <p style="color: var(--text-secondary);">Get intelligent hints and guidance from our AI-powered cybersecurity assistant</p>
+            </div>
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Performance Tracking</h3>
+                <p style="color: var(--text-secondary);">Monitor your progress with detailed analytics and performance reports</p>
+            </div>
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🎓</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Certificates</h3>
+                <p style="color: var(--text-secondary);">Earn professional certificates when you achieve 80%+ performance</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

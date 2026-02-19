@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <a href="{{ url_for('reports') }}"><i class="fas fa-chart-line"></i> Reports</a>
+            <a href="{{ url_for('assessment') }}"><i class="fas fa-trophy"></i> Assessment</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-graduation-cap"></i> AI Performance Assessment</h1>
+    
+    {% if evaluation.overall_grade == 0 %}
+    <div class="card">
+        <div class="card-header"><i class="fas fa-exclamation-triangle"></i> No Assessment Available</div>
+        <div class="card-body">
+            <p style="color: var(--text-secondary); margin: 0;">
+                {{ evaluation.message }}
+            </p>
+            <a href="{{ url_for('dashboard') }}" class="btn" style="margin-top: 1rem; display: inline-block;">
+                Go to Labs
+            </a>
+        </div>
+    </div>
+    {% else %}
+    
+    <!-- Overall Grade Card -->
+    <div class="card" style="background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(0, 153, 204, 0.05) 100%); border: 2px solid var(--neon-blue);">
+        <div class="card-header" style="font-size: 1.5rem;"><i class="fas fa-chart-bar"></i> Overall Performance</div>
+        <div class="card-body">
+            <div style="text-align: center; padding: 2rem 0;">
+                <div style="font-size: 4rem; font-weight: 700; color: var(--neon-blue); margin-bottom: 1rem;">
+                    {{ "%.1f"|format(evaluation.overall_grade) }}%
+                </div>
+                <div style="font-size: 1.2rem; color: var(--text-secondary);">
+                    {% if evaluation.overall_grade >= 90 %}
+                        🌟 Outstanding Performance
+                    {% elif evaluation.overall_grade >= 80 %}
+                        <i class="fas fa-bullseye"></i> Excellent Work
+                    {% elif evaluation.overall_grade >= 70 %}
+                        <i class="fas fa-check-circle"></i> Good Performance
+                    {% elif evaluation.overall_grade >= 60 %}
+                        <i class="fas fa-book"></i> Fair Performance
+                    {% else %}
+                        <i class="fas fa-exclamation-triangle"></i> Needs Improvement
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="result-details">
+                <div class="result-item">
+                    <div class="result-item-label">Total Labs Completed</div>
+                    <div class="result-item-value">{{ evaluation.total_labs_completed }}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">Total Attempts</div>
+                    <div class="result-item-value">{{ evaluation.total_attempts }}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">Success Rate</div>
+                    <div class="result-item-value">{{ "%.1f"|format(evaluation.success_rate) }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Level Scores -->
+    <div class="dashboard-grid" style="margin-top: 2rem;">
+        <div class="card">
+            <div class="card-header">
+                {% if evaluation.beginner_completed %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %} Beginner Level
+            </div>
+            <div class="card-body">
+                <div style="text-align: center; padding: 1rem 0;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: {% if evaluation.beginner_score >= 70 %}#10b981{% else %}#f59e0b{% endif %};">
+                        {{ "%.1f"|format(evaluation.beginner_score) }}%
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        SQL Injection, Brute Force
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                {% if evaluation.intermediate_completed %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %} Intermediate Level
+            </div>
+            <div class="card-body">
+                <div style="text-align: center; padding: 1rem 0;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: {% if evaluation.intermediate_score >= 70 %}#10b981{% else %}#f59e0b{% endif %};">
+                        {{ "%.1f"|format(evaluation.intermediate_score) }}%
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        Cross-Site Scripting (XSS)
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                {% if evaluation.advanced_completed %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %} Advanced Level
+            </div>
+            <div class="card-body">
+                <div style="text-align: center; padding: 1rem 0;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: {% if evaluation.advanced_score >= 70 %}#10b981{% else %}#f59e0b{% endif %};">
+                        {{ "%.1f"|format(evaluation.advanced_score) }}%
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        Privilege Escalation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Evaluation -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-robot"></i> AI Evaluation</div>
+        <div class="card-body">
+            <p style="line-height: 1.8; color: var(--text-secondary); white-space: pre-line;">{{ evaluation.ai_evaluation }}</p>
+        </div>
+    </div>
+    
+    <!-- Strengths -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">💪 Strengths</div>
+        <div class="card-body">
+            <p style="line-height: 1.8; color: var(--text-secondary);">{{ evaluation.strengths }}</p>
+        </div>
+    </div>
+    
+    <!-- Weaknesses -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-file-excel"></i> Areas for Improvement</div>
+        <div class="card-body">
+            <p style="line-height: 1.8; color: var(--text-secondary);">{{ evaluation.weaknesses }}</p>
+        </div>
+    </div>
+    
+    <!-- Recommendations -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-lightbulb"></i> Recommendations</div>
+        <div class="card-body">
+            <p style="line-height: 1.8; color: var(--text-secondary);">{{ evaluation.recommendations }}</p>
+        </div>
+    </div>
+    
+    <!-- Certificate Section -->
+    <div class="card" style="margin-top: 2rem; {% if evaluation.certificate_eligible %}background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%); border: 2px solid #10b981;{% else %}background: rgba(245, 158, 11, 0.1); border: 2px solid #f59e0b;{% endif %}">
+        <div class="card-header">
+            {% if evaluation.certificate_eligible %}<i class="fas fa-graduation-cap"></i> Certificate Eligible{% else %}🔒 Certificate Locked{% endif %}
+        </div>
+        <div class="card-body">
+            {% if evaluation.certificate_eligible %}
+                {% if certificate %}
+                    <p style="color: #10b981; margin-bottom: 1rem;">
+                        <i class="fas fa-check-circle"></i> You have already earned your certificate!
+                    </p>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Certificate Number: <strong style="color: var(--neon-blue);">{{ certificate.certificate_number }}</strong>
+                    </p>
+                    <a href="{{ url_for('certificate') }}" class="btn" style="background: #10b981;">
+                        View Certificate
+                    </a>
+                {% else %}
+                    <p style="color: #10b981; margin-bottom: 1rem;">
+                        🎉 Congratulations! You are eligible for a certificate.
+                    </p>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        You have completed all difficulty levels with a grade of {{ "%.1f"|format(evaluation.overall_grade) }}% (minimum 70% required).
+                    </p>
+                    <a href="{{ url_for('certificate') }}" class="btn" style="background: #10b981;">
+                        Generate Certificate
+                    </a>
+                {% endif %}
+            {% else %}
+                <p style="color: #f59e0b; margin-bottom: 1rem;">
+                    <i class="fas fa-exclamation-triangle"></i> Certificate requirements not met.
+                </p>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    To earn a certificate, you must:
+                </p>
+                <ul style="color: var(--text-secondary); margin-left: 1.5rem; line-height: 1.8;">
+                    <li>Complete all 3 difficulty levels (Beginner, Intermediate, Advanced)</li>
+                    <li>Achieve an overall grade of 70% or higher</li>
+                </ul>
+                <div style="margin-top: 1rem;">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Current Status:
+                    </p>
+                    <ul style="color: var(--text-secondary); margin-left: 1.5rem; font-size: 0.9rem;">
+                        <li>Beginner Level: {% if evaluation.beginner_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}</li>
+                        <li>Intermediate Level: {% if evaluation.intermediate_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}</li>
+                        <li>Advanced Level: {% if evaluation.advanced_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}</li>
+                        <li>Overall Grade: {{ "%.1f"|format(evaluation.overall_grade) }}% {% if evaluation.overall_grade >= 70 %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i> (Need 70%+){% endif %}</li>
+                    </ul>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="btn" style="margin-top: 1rem;">
+                    Continue Training
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% endif %}
+</div>
+{% endblock %}

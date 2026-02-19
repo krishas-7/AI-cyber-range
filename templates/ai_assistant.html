@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('resources') }}">Resources</a>
+            <a href="{{ url_for('labs_page') }}">Labs</a>
+            <a href="{{ url_for('notes') }}">Notes</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <span style="color: var(--text-secondary);">Welcome, {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-robot"></i> AI Cybersecurity Assistant</h1>
+    
+    <div class="card">
+        <div class="card-header">Chat with AI Assistant</div>
+        
+        <div id="chat-container" style="height: 500px; overflow-y: auto; padding: 1.5rem; background: #1A1F2E; border: 2px solid #00D4FF; border-radius: 12px; margin-bottom: 1rem; box-shadow: 0 4px 20px rgba(0, 212, 255, 0.1);">
+            <div class="ai-message">
+                <strong style="color: #00D4FF;"><i class="fas fa-robot"></i> AI Assistant:</strong>
+                <p style="margin-top: 0.5rem; color: #B8BCC8;">Hello! I'm your AI Cybersecurity Assistant. I can help you with:</p>
+                <ul style="margin-left: 1.5rem; color: #B8BCC8;">
+                    <li>SQL Injection attacks and techniques</li>
+                    <li>XSS (Cross-Site Scripting) methods</li>
+                    <li>Brute Force attack strategies</li>
+                    <li>Privilege Escalation approaches</li>
+                    <li>General cybersecurity concepts</li>
+                </ul>
+                <p style="margin-top: 0.5rem; color: #B8BCC8;">Ask me anything!</p>
+            </div>
+        </div>
+        
+        <div id="suggestions-container" style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button class="suggestion-btn" onclick="askQuestion('How do I perform SQL injection?')">SQL Injection Help</button>
+            <button class="suggestion-btn" onclick="askQuestion('Show me XSS payloads')">XSS Payloads</button>
+            <button class="suggestion-btn" onclick="askQuestion('Common passwords for brute force')">Brute Force Passwords</button>
+            <button class="suggestion-btn" onclick="askQuestion('Privilege escalation commands')">Privilege Escalation</button>
+        </div>
+        
+        <form id="chat-form" onsubmit="sendMessage(event)">
+            <div class="form-group" style="margin-bottom: 0;">
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="user-input" class="form-input" 
+                           placeholder="Ask me anything about cybersecurity..." required autofocus>
+                    <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.ai-message, .user-message {
+    margin-bottom: 1.5rem;
+    padding: 1.2rem;
+    border-radius: 12px;
+    animation: fadeIn 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.ai-message {
+    background: #252B3A;
+    border: 1px solid #00D4FF;
+    border-left: 4px solid #00D4FF;
+}
+
+.user-message {
+    background: #1E2433;
+    border: 1px solid #4A5568;
+    border-left: 4px solid #4A5568;
+}
+
+.suggestion-btn {
+    padding: 0.6rem 1.2rem;
+    background: #252B3A;
+    border: 2px solid #00D4FF;
+    border-radius: 8px;
+    color: #00D4FF;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.suggestion-btn:hover {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: #00FF88;
+    color: #00FF88;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--neon-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+pre {
+    background: #0A0E13;
+    border: 1px solid #00FF88;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+}
+
+code {
+    color: #00FF88;
+    font-family: 'Courier New', monospace;
+    background: #0A0E13;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+}
+</style>
+
+<script>
+async function sendMessage(event) {
+    event.preventDefault();
+    
+    const input = document.getElementById('user-input');
+    const query = input.value.trim();
+    
+    if (!query) return;
+    
+    // Add user message to chat
+    addMessage(query, 'user');
+    input.value = '';
+    
+    // Show loading
+    const chatContainer = document.getElementById('chat-container');
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'ai-message';
+    loadingDiv.id = 'loading-message';
+    loadingDiv.innerHTML = '<strong style="color: var(--neon-blue);"><i class="fas fa-robot"></i> AI Assistant:</strong><br><div class="loading" style="margin-top: 0.5rem;"></div>';
+    chatContainer.appendChild(loadingDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Disable send button
+    document.getElementById('send-btn').disabled = true;
+    
+    try {
+        const response = await fetch('/ai-assistant', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ query: query })
+        });
+        
+        const data = await response.json();
+        
+        // Remove loading
+        document.getElementById('loading-message').remove();
+        
+        // Add AI response
+        addMessage(data.response, 'ai', data.suggestions);
+        
+    } catch (error) {
+        document.getElementById('loading-message').remove();
+        addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+    }
+    
+    // Enable send button
+    document.getElementById('send-btn').disabled = false;
+    input.focus();
+}
+
+function addMessage(text, type, suggestions = null) {
+    const chatContainer = document.getElementById('chat-container');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = type === 'user' ? 'user-message' : 'ai-message';
+    
+    if (type === 'user') {
+        messageDiv.innerHTML = `<strong style="color: #B8BCC8;"><i class="fas fa-user"></i> You:</strong><p style="margin-top: 0.5rem; color: #E2E8F0;">${escapeHtml(text)}</p>`;
+    } else {
+        // Format AI response with markdown-like formatting
+        let formattedText = formatResponse(text);
+        messageDiv.innerHTML = `<strong style="color: #00D4FF;"><i class="fas fa-robot"></i> AI Assistant:</strong><div style="margin-top: 0.5rem; color: #B8BCC8;">${formattedText}</div>`;
+    }
+    
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Update suggestions
+    if (suggestions && suggestions.length > 0) {
+        updateSuggestions(suggestions);
+    }
+}
+
+function formatResponse(text) {
+    // Convert markdown-like formatting to HTML
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #00D4FF;">$1</strong>');
+    text = text.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\n/g, '<br>');
+    text = text.replace(/🔹/g, '<span style="color: #00FF88;">🔹</span>');
+    text = text.replace(/<i class="fas fa-check-circle"><\/i>/g, '<span style="color: #10B981;"><i class="fas fa-check-circle"></i></span>');
+    return text;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function updateSuggestions(suggestions) {
+    const container = document.getElementById('suggestions-container');
+    container.innerHTML = '';
+    
+    suggestions.forEach(suggestion => {
+        const btn = document.createElement('button');
+        btn.className = 'suggestion-btn';
+        btn.textContent = suggestion;
+        btn.onclick = () => askQuestion(suggestion);
+        container.appendChild(btn);
+    });
+}
+
+function askQuestion(question) {
+    document.getElementById('user-input').value = question;
+    document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+}
+
+// Allow Enter to send, Shift+Enter for new line
+document.getElementById('user-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+    }
+});
+</script>
+{% endblock %}

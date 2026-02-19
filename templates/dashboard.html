@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--primary); margin-bottom: 2rem;"><i class="fas fa-chart-bar"></i> My Progress Dashboard</h1>
+    
+    <!-- Progress Overview -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bullseye"></i> Overall Progress</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 3rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">
+                    {{ progress.overall_grade|default(0)|round(1) }}%
+                </div>
+                <p style="color: var(--text-secondary);">Overall Grade</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book"></i> Labs Completed</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 3rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem;">
+                    {{ progress.labs_completed|default(0) }}/{{ labs|length }}
+                </div>
+                <p style="color: var(--text-secondary);">Training Labs</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><i class="fas fa-graduation-cap"></i> Certificates</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 3rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem;">
+                    {{ certificates|length if certificates else 0 }}
+                </div>
+                <p style="color: var(--text-secondary);">Earned</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-code"></i> Quick Actions</div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <a href="{{ url_for('labs_page') }}" class="btn" style="text-align: center;">
+                    <i class="fas fa-flask"></i> Start Training
+                </a>
+                <a href="{{ url_for('resources') }}" class="btn btn-secondary" style="text-align: center;">
+                    <i class="fas fa-book"></i> Learning Resources
+                </a>
+                <a href="{{ url_for('notes') }}" class="btn btn-secondary" style="text-align: center;">
+                    <i class="fas fa-file-alt"></i> My Notes
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Assessment Section -->
+    <h2 style="color: var(--primary); margin-top: 3rem; margin-bottom: 1rem;"><i class="fas fa-chart-bar"></i> Performance Assessment</h2>
+    
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bullseye"></i> Beginner Level</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700; color: {{ '#10b981' if progress.beginner_completed else '#f59e0b' }}; margin-bottom: 0.5rem;">
+                    {{ progress.beginner_score|default(0)|round(1) }}%
+                </div>
+                <p style="color: var(--text-secondary);">Weight: 30%</p>
+                <p style="color: {{ '#10b981' if progress.beginner_completed else '#ef4444' }}; font-weight: 600;">
+                    {% if progress.beginner_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bullseye"></i> Intermediate Level</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700; color: {{ '#10b981' if progress.intermediate_completed else '#f59e0b' }}; margin-bottom: 0.5rem;">
+                    {{ progress.intermediate_score|default(0)|round(1) }}%
+                </div>
+                <p style="color: var(--text-secondary);">Weight: 30%</p>
+                <p style="color: {{ '#10b981' if progress.intermediate_completed else '#ef4444' }}; font-weight: 600;">
+                    {% if progress.intermediate_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bullseye"></i> Advanced Level</div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700; color: {{ '#10b981' if progress.advanced_completed else '#f59e0b' }}; margin-bottom: 0.5rem;">
+                    {{ progress.advanced_score|default(0)|round(1) }}%
+                </div>
+                <p style="color: var(--text-secondary);">Weight: 40%</p>
+                <p style="color: {{ '#10b981' if progress.advanced_completed else '#ef4444' }}; font-weight: 600;">
+                    {% if progress.advanced_completed %}<i class="fas fa-check-circle"></i> Completed{% else %}<i class="fas fa-times-circle"></i> Not Completed{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Evaluation -->
+    {% if progress.ai_evaluation %}
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-robot"></i> AI Performance Evaluation</div>
+        <div class="card-body">
+            <p style="color: var(--text-primary); line-height: 1.8; margin-bottom: 1.5rem;">{{ progress.ai_evaluation }}</p>
+            
+            {% if progress.strengths %}
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="color: #10b981; margin-bottom: 0.5rem;"><i class="fas fa-check-circle"></i> Strengths</h4>
+                <p style="color: var(--text-secondary); line-height: 1.6;">{{ progress.strengths }}</p>
+            </div>
+            {% endif %}
+            
+            {% if progress.weaknesses %}
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="color: #f59e0b; margin-bottom: 0.5rem;"><i class="fas fa-exclamation-triangle"></i> Areas for Improvement</h4>
+                <p style="color: var(--text-secondary); line-height: 1.6;">{{ progress.weaknesses }}</p>
+            </div>
+            {% endif %}
+            
+            {% if progress.recommendations %}
+            <div>
+                <h4 style="color: var(--neon-blue); margin-bottom: 0.5rem;"><i class="fas fa-lightbulb"></i> Recommendations</h4>
+                <p style="color: var(--text-secondary); line-height: 1.6;">{{ progress.recommendations }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Recent Activity -->
+    {% if recent_scores and recent_scores|length > 0 %}
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-file-excel"></i> Recent Lab Performance</div>
+        <div class="card-body">
+            {% for score in recent_scores %}
+            <div style="background: var(--darker-bg); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 3px solid var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">{{ score.lab_name }}</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
+                            Attempts: {{ score.attempts }} | Success Rate: {{ (score.successful_attempts / score.attempts * 100)|round(1) if score.attempts > 0 else 0 }}%
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.5rem; font-weight: 600; color: #10b981;">
+                            {{ "%.1f"|format(score.performance_score) }}%
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem; margin: 0;">Performance</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Activity Reports -->
+    <h2 style="color: var(--primary); margin-top: 3rem; margin-bottom: 1rem;"><i class="fas fa-clipboard-list"></i> Activity Reports</h2>
+    
+    {% if activity_logs and activity_logs|length > 0 %}
+    <div class="card">
+        <div class="card-header"><i class="fas fa-search"></i> Recent Lab Attempts</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border);">
+                            <th style="padding: 1rem; text-align: left; color: var(--primary);">Lab</th>
+                            <th style="padding: 1rem; text-align: left; color: var(--primary);">Action</th>
+                            <th style="padding: 1rem; text-align: left; color: var(--primary);">Result</th>
+                            <th style="padding: 1rem; text-align: left; color: var(--primary);">Risk Level</th>
+                            <th style="padding: 1rem; text-align: left; color: var(--primary);">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in activity_logs %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1rem; color: var(--text-primary);">{{ log.lab_name }}</td>
+                            <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.9rem;">{{ log.action_type }}</td>
+                            <td style="padding: 1rem;">
+                                <span style="color: {{ '#10b981' if log.result == 'success' else '#ef4444' }}; font-weight: 600;">
+                                    {{ log.result|upper }}
+                                </span>
+                            </td>
+                            <td style="padding: 1rem;">
+                                <span style="padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+                                    background: {{ 'rgba(239, 68, 68, 0.2)' if log.risk_level == 'high' else ('rgba(245, 158, 11, 0.2)' if log.risk_level == 'medium' else 'rgba(16, 185, 129, 0.2)') }};
+                                    color: {{ '#ef4444' if log.risk_level == 'high' else ('#f59e0b' if log.risk_level == 'medium' else '#10b981') }};">
+                                    {{ log.risk_level|upper }}
+                                </span>
+                            </td>
+                            <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.85rem;">{{ log.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 2rem;">
+            <p style="color: var(--text-secondary);">No activity logs yet. Start completing labs to see your progress here!</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Certificates Section -->
+    {% if certificates and certificates|length > 0 %}
+    <div class="card" style="margin-top: 2rem; background: rgba(16, 185, 129, 0.05); border: 2px solid #10b981;">
+        <div class="card-header"><i class="fas fa-graduation-cap"></i> My Certificates</div>
+        <div class="card-body">
+            {% for cert in certificates %}
+            <div style="background: rgba(37, 99, 235, 0.05); border: 1px solid var(--primary); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h3 style="color: var(--primary); margin-bottom: 0.5rem;"><i class="fas fa-trophy"></i> Certificate of Completion</h3>
+                        <p style="color: var(--text-secondary); margin: 0.25rem 0;">
+                            <strong>Certificate #:</strong> {{ cert.certificate_number }}
+                        </p>
+                        <p style="color: var(--text-secondary); margin: 0.25rem 0;">
+                            <strong>Grade:</strong> <span style="color: #10b981; font-weight: 600;">{{ "%.1f"|format(cert.final_grade) }}%</span>
+                        </p>
+                        <p style="color: var(--text-secondary); margin: 0.25rem 0;">
+                            <strong>Skills:</strong> {{ cert.skills_mastered }}
+                        </p>
+                        <p style="color: var(--text-secondary); margin: 0.25rem 0;">
+                            <strong>Issued:</strong> {{ cert.issue_date }}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+                        <a href="{{ url_for('certificate') }}" class="btn btn-primary" style="padding: 0.5rem 1.5rem; text-align: center; white-space: nowrap;">
+                            <i class="fas fa-eye"></i> View Certificate
+                        </a>
+                        <a href="{{ url_for('download_certificate', certificate_number=cert.certificate_number) }}" class="btn btn-success" style="padding: 0.5rem 1.5rem; text-align: center; white-space: nowrap;">
+                            <i class="fas fa-download"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="margin-top: 2rem; background: rgba(245, 158, 11, 0.1); border: 2px solid #f59e0b;">
+        <div class="card-header"><i class="fas fa-graduation-cap"></i> Certificate Status</div>
+        <div class="card-body" style="text-align: center; padding: 2rem;">
+            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+                No certificates earned yet. Complete all labs with 70%+ grade to earn your certificate!
+            </p>
+            <a href="{{ url_for('assessment') }}" class="btn btn-warning">
+                Check My Progress
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Account Info -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header"><i class="fas fa-user"></i> Account Information</div>
+        <div class="result-details">
+            <div class="result-item">
+                <div class="result-item-label">Username</div>
+                <div class="result-item-value">{{ session.username }}</div>
+            </div>
+            <div class="result-item">
+                <div class="result-item-label">Role</div>
+                <div class="result-item-value">{{ session.role|upper }}</div>
+            </div>
+            <div class="result-item">
+                <div class="result-item-label">Account Status</div>
+                <div class="result-item-value">ACTIVE</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

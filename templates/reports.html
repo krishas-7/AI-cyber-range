@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <a href="{{ url_for('reports') }}"><i class="fas fa-chart-line"></i> Reports</a>
+            <a href="{{ url_for('assessment') }}"><i class="fas fa-trophy"></i> Assessment</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-chart-bar"></i> Performance Reports</h1>
+    
+    {% if scores|length == 0 %}
+        <div class="alert alert-info">
+            No lab attempts yet. Start practicing in the labs to see your performance reports!
+        </div>
+    {% else %}
+        {% for score in scores %}
+            <div class="card">
+                <div class="card-header">{{ score.lab_name }}</div>
+                
+                <div class="result-details">
+                    <div class="result-item">
+                        <div class="result-item-label">Total Attempts</div>
+                        <div class="result-item-value">{{ score.attempts }}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-label">Successful</div>
+                        <div class="result-item-value">{{ score.successful_attempts }}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-label">Risk Score</div>
+                        <div class="result-item-value">{{ "%.1f"|format(score.risk_score) }}%</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-label">Performance</div>
+                        <div class="result-item-value">{{ "%.1f"|format(score.performance_score) }}%</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: var(--primary-bg); border-radius: 4px;">
+                    <strong style="color: var(--neon-blue);">AI Feedback:</strong>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">{{ score.feedback }}</p>
+                </div>
+                
+                <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+                    Last Attempt: {{ score.last_attempt }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

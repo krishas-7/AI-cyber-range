@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Edit - {{ note['title'] }}{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('index') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('resources') }}">Resources</a>
+            <a href="{{ url_for('labs_page') }}">Labs</a>
+            <a href="{{ url_for('notes') }}">Notes</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <span style="color: var(--text-secondary);">Welcome, {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ url_for('view_note', note_id=note['note_id']) }}" class="btn btn-back">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <h2 style="color: var(--primary); margin: 0;">
+            <i class="fas fa-edit"></i> Editing: {{ note['title'] }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{{ url_for('edit_note', note_id=note['note_id']) }}">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-file-alt"></i> Document Content
+                </label>
+                <textarea 
+                    name="content" 
+                    id="editor" 
+                    class="form-textarea"
+                    style="min-height: 600px; font-family: 'Courier New', monospace; font-size: 14px;"
+                    required>{{ content }}</textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{{ url_for('view_note', note_id=note['note_id']) }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-textarea {
+    width: 100%;
+    padding: 1rem;
+    background: var(--darker-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,686 @@
+{% extends "base.html" %}
+
+{% block title %}SQL Injection Lab - AI Cyber Range{% endblock %}
+
+{% block content %}
+<style>
+    .sql-lab-wrapper {
+        background: linear-gradient(135deg, #0F1419 0%, #1A1F2E 100%);
+        min-height: 100vh;
+        padding: 0;
+    }
+    
+    .lab-navbar {
+        background: rgba(26, 31, 46, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 2px solid #00D4FF;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .lab-title {
+        font-size: 1.3rem;
+        color: #00D4FF;
+        font-weight: bold;
+    }
+    
+    .lab-nav-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .lab-btn {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid #00D4FF;
+        color: #00D4FF;
+        padding: 0.5rem 1.2rem;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    
+    .lab-btn:hover {
+        background: rgba(0, 212, 255, 0.2);
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+    
+    .lab-main {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+        padding: 2rem;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+    
+    /* Browser Window */
+    .browser-mockup {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        height: fit-content;
+    }
+    
+    .browser-chrome {
+        background: #FFFFFF;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid #E0E0E0;
+    }
+    
+    .browser-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: auto;
+        order: 2;
+    }
+    
+    .browser-btn {
+        width: 12px;
+        height: 12px;
+        border: 1px solid #999;
+        background: #FFF;
+        position: relative;
+    }
+    
+    .btn-minimize {
+        border-color: #999;
+    }
+    
+    .btn-minimize:after {
+        content: '';
+        position: absolute;
+        bottom: 3px;
+        left: 2px;
+        right: 2px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-maximize {
+        border-color: #999;
+    }
+    
+    .btn-maximize:after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        border: 1px solid #000;
+        border-bottom-width: 2px;
+    }
+    
+    .btn-close {
+        border-color: #999;
+    }
+    
+    .btn-close:before,
+    .btn-close:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-close:before {
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+    
+    .btn-close:after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    
+    .browser-addressbar {
+        flex: 1;
+        background: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: #333;
+        border: 1px solid #C1C3C6;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .lock-icon {
+        color: #28CA42;
+        font-size: 0.85rem;
+    }
+    
+    /* Banking Website */
+    .banking-site {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 600px;
+        position: relative;
+    }
+    
+    .bank-header {
+        background: rgba(255, 255, 255, 0.98);
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .bank-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #1e3c72;
+    }
+    
+    .bank-logo-icon {
+        font-size: 2rem;
+    }
+    
+    .bank-nav {
+        display: flex;
+        gap: 2rem;
+        font-size: 0.95rem;
+    }
+    
+    .bank-nav a {
+        color: #555;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    
+    .bank-nav a:hover {
+        color: #1e3c72;
+    }
+    
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 4rem 2rem;
+    }
+    
+    .login-box {
+        background: white;
+        border-radius: 16px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    .login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .login-header h2 {
+        color: #1e3c72;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .login-header p {
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .form-group-bank {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label-bank {
+        display: block;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    .form-input-bank {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+    
+    .form-input-bank:focus {
+        outline: none;
+        border-color: #2a5298;
+        box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+    }
+    
+    .btn-signin {
+        width: 100%;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 0.5rem;
+    }
+    
+    .btn-signin:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 60, 114, 0.4);
+    }
+    
+    .login-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .login-footer a {
+        color: #2a5298;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+    
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+    
+    .error-message {
+        background: #FEE;
+        border: 1px solid #FCC;
+        border-left: 4px solid #F44;
+        color: #C33;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .error-icon {
+        font-size: 1.2rem;
+    }
+    
+    /* Success Page */
+    .success-page {
+        background: white;
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+    
+    .success-icon {
+        font-size: 5rem;
+        color: #10B981;
+        margin-bottom: 1.5rem;
+        animation: scaleIn 0.5s ease;
+    }
+    
+    @keyframes scaleIn {
+        from { transform: scale(0); }
+        to { transform: scale(1); }
+    }
+    
+    .success-title {
+        color: #10B981;
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+    
+    .success-message {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .account-info {
+        background: #F0FDF4;
+        border: 2px solid #10B981;
+        border-radius: 12px;
+        padding: 2rem;
+        max-width: 500px;
+        margin: 0 auto 2rem;
+        text-align: left;
+    }
+    
+    .account-info h3 {
+        color: #10B981;
+        margin-bottom: 1rem;
+    }
+    
+    .account-detail {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #D1FAE5;
+    }
+    
+    .account-detail:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        color: #333;
+        font-weight: 600;
+    }
+    
+    /* Instructions Panel */
+    .instructions-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .instruction-card {
+        background: rgba(26, 31, 46, 0.8);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .instruction-header {
+        color: #00D4FF;
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .instruction-content {
+        color: #B8BCC8;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+    
+    .hint-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .hint-list li {
+        padding: 0.6rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+        color: #B8BCC8;
+    }
+    
+    .hint-list li:before {
+        content: "▸";
+        position: absolute;
+        left: 0;
+        color: #00FF88;
+        font-weight: bold;
+    }
+    
+    .payload-examples {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 6px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .payload-item {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        color: #00FF88;
+        padding: 0.6rem 0.8rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        margin: 0.5rem 0;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .payload-item:hover {
+        background: rgba(0, 255, 136, 0.1);
+        border-color: #00FF88;
+        transform: translateX(5px);
+    }
+    
+    .stats-display {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-box {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        padding: 1rem;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        color: #00FF88;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .stat-label {
+        color: #B8BCC8;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+    
+    @media (max-width: 1200px) {
+        .lab-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .instructions-panel {
+            order: -1;
+        }
+    }
+</style>
+
+<div class="sql-lab-wrapper">
+    <div class="lab-navbar">
+        <div class="lab-title">
+            🔓 SQL Injection Lab - Web Application Security
+        </div>
+        <div class="lab-nav-links">
+            <span style="color: #B8BCC8;">{{ session.username }}</span>
+            <a href="{{ url_for('labs_page') }}" class="lab-btn">← Back to Labs</a>
+            <a href="{{ url_for('logout') }}" class="lab-btn">Logout</a>
+        </div>
+    </div>
+    
+    <div class="lab-main">
+        <!-- Vulnerable Banking Website -->
+        <div>
+            <div class="browser-mockup">
+                <div class="browser-chrome">
+                    <div class="browser-addressbar">
+                        <span class="lock-icon"></span>
+                        <span>https://securebank-online.com/login</span>
+                    </div>
+                    <div class="browser-buttons">
+                        <div class="browser-btn btn-minimize"></div>
+                        <div class="browser-btn btn-maximize"></div>
+                        <div class="browser-btn btn-close"></div>
+                    </div>
+                </div>
+                
+                <div class="banking-site">
+                    {% if result and result.is_successful %}
+                    <!-- Success Page -->
+                    <div class="success-page">
+                        <div class="success-icon">✓</div>
+                        <div class="success-title">SQL Injection Successful!</div>
+                        <div class="success-message">
+                            You have successfully bypassed the authentication system
+                        </div>
+                        
+                        <div class="account-info">
+                            <h3>🎯 Attack Results</h3>
+                            <div class="account-detail">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value" style="color: #10B981;">Access Granted</span>
+                            </div>
+                            <div class="account-detail">
+                                <span class="detail-label">Account Type:</span>
+                                <span class="detail-value">Administrator</span>
+                            </div>
+                            <div class="account-detail">
+                                <span class="detail-label">Privileges:</span>
+                                <span class="detail-value">Full Access</span>
+                            </div>
+                            <div class="account-detail">
+                                <span class="detail-label">Risk Score:</span>
+                                <span class="detail-value">{{ "%.1f"|format(result.risk_score) }}%</span>
+                            </div>
+                        </div>
+                        
+                        <div style="color: #666; font-size: 0.95rem; margin-bottom: 1.5rem;">
+                            {{ result.feedback }}
+                        </div>
+                        
+                        <form action="{{ url_for('lab', lab_type='sql_injection') }}" method="get">
+                            <button type="submit" class="btn-signin" style="max-width: 300px; margin: 0 auto;">
+                                Try Another Attack
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <!-- Login Page -->
+                    <div class="bank-header">
+                        <div class="bank-logo">
+                            <span class="bank-logo-icon">🏦</span>
+                            <span>SecureBank</span>
+                        </div>
+                        <div class="bank-nav">
+                            <a href="#">Personal</a>
+                            <a href="#">Business</a>
+                            <a href="#">About</a>
+                            <a href="#">Contact</a>
+                        </div>
+                    </div>
+                    
+                    <div class="login-container">
+                        <div class="login-box">
+                            <div class="login-header">
+                                <h2>Welcome Back</h2>
+                                <p>Sign in to access your account</p>
+                            </div>
+                            
+                            {% if result and not result.is_successful %}
+                            <div class="error-message">
+                                <span class="error-icon">⚠️</span>
+                                <div>
+                                    <strong>Login Failed</strong><br>
+                                    Invalid username or password. Please try again.
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <form action="{{ url_for('lab', lab_type='sql_injection') }}" method="post">
+                                <div class="form-group-bank">
+                                    <label class="form-label-bank">Username</label>
+                                    <input type="text" name="userInput" class="form-input-bank" 
+                                           placeholder="Enter your username" required autocomplete="off">
+                                </div>
+                                
+                                <div class="form-group-bank">
+                                    <label class="form-label-bank">Password</label>
+                                    <input type="password" class="form-input-bank" 
+                                           placeholder="Enter your password" disabled>
+                                </div>
+                                
+                                <button type="submit" class="btn-signin">
+                                    Sign In
+                                </button>
+                            </form>
+                            
+                            <div class="login-footer">
+                                <a href="#">Forgot your password?</a> • 
+                                <a href="#">Register</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions & Hints -->
+        <div class="instructions-panel">
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🎯 Lab Objective
+                </div>
+                <div class="instruction-content">
+                    Exploit the SQL injection vulnerability in the login form to bypass authentication. The application doesn't properly validate user input before executing SQL queries.
+                </div>
+            </div>
+            
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🤖 Need Help?
+                </div>
+                <div class="instruction-content">
+                    Stuck? Use the AI Assistant to get personalized hints and guidance. The AI will help you understand SQL injection techniques and guide you through the attack without giving away the answer directly.
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 6px;">
+                        <div style="color: #00FF88; font-weight: bold; margin-bottom: 0.5rem;">💡 Ask the AI Assistant:</div>
+                        <div style="color: #B8BCC8; font-size: 0.9rem; line-height: 1.6;">
+                            • "How does SQL injection work?"<br>
+                            • "What should I try for SQL injection?"<br>
+                            • "Give me a hint for bypassing login"
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if result %}
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    📊 Your Statistics
+                </div>
+                <div class="instruction-content">
+                    <div class="stats-display">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ result.attempts }}</div>
+                            <div class="stat-label">ATTEMPTS</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ "%.0f"|format(result.performance_score) }}%</div>
+                            <div class="stat-label">SCORE</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

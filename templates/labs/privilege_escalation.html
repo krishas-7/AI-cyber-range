@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Privilege Escalation Lab - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div style="margin-bottom: 1rem;">
+        <a href="{{ url_for('labs_page') }}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Labs</a>
+    </div>
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-user-shield"></i> Privilege Escalation Lab</h1>
+    
+    <div class="lab-instructions">
+        <h3>Lab Objective</h3>
+        <p>Learn privilege escalation techniques to gain higher access levels.</p>
+        <h3 style="margin-top: 1rem;">Instructions</h3>
+        <ul>
+            <li>Try to escalate privileges using system commands</li>
+            <li>Common commands: sudo, su -, chmod 777, admin</li>
+            <li>Experiment with different escalation techniques</li>
+            <li>Your attempts will be logged and analyzed by AI</li>
+        </ul>
+    </div>
+    
+    <div class="card">
+        <div class="card-header"><i class="fas fa-terminal"></i> Live VM Terminal Access</div>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+            Connect to the real Ubuntu VM environment to practice privilege escalation techniques.
+        </p>
+        
+        <div style="background: #1a1a2e; padding: 1rem; border-radius: 8px; border-left: 4px solid var(--neon-blue); margin-bottom: 1rem;">
+            <h4 style="color: var(--neon-blue); margin-bottom: 0.5rem;"><i class="fas fa-info-circle"></i> Connection Instructions</h4>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Use SSH to connect to the VM:</p>
+            <code style="background: #000; color: var(--neon-green); padding: 0.5rem; display: block; border-radius: 4px; margin-bottom: 0.5rem;">
+                ssh username@192.168.0.101
+            </code>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
+                <i class="fas fa-check-circle" style="color: var(--neon-green);"></i> VM Status: Online (192.168.0.101:22)
+            </p>
+        </div>
+
+        <div style="background: #2a2a3e; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <h4 style="color: var(--neon-blue); margin-bottom: 0.5rem;"><i class="fas fa-wrench"></i> Setup Web Terminal (Optional)</h4>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">To enable web-based terminal access, run this in your VM:</p>
+            <code style="background: #000; color: var(--neon-green); padding: 0.5rem; display: block; border-radius: 4px; font-size: 0.85rem;">
+                sudo apt install ttyd -y
+            </code>
+            <code style="background: #000; color: var(--neon-green); padding: 0.5rem; display: block; border-radius: 4px; font-size: 0.85rem; margin-top: 0.5rem;">
+                ttyd -p 7682 -W bash
+            </code>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+                Then refresh this page to use the embedded terminal below.
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <button onclick="toggleTerminal()" class="btn btn-primary">
+                <i class="fas fa-terminal"></i> <span id="terminalToggleText">Show Embedded Terminal</span>
+            </button>
+            <a href="http://192.168.0.101:7682" target="_blank" class="btn btn-primary" style="text-decoration: none; display: inline-flex; align-items: center;">
+                <i class="fas fa-external-link-alt"></i> Open in New Tab
+            </a>
+            <button onclick="testConnection()" class="btn btn-primary">
+                <i class="fas fa-sync"></i> Test Connection
+            </button>
+        </div>
+        
+        <div id="embeddedTerminal" style="display: none; margin-top: 1rem;">
+            <div id="terminalStatus" style="background: #1a1a2e; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; text-align: center;">
+                <i class="fas fa-spinner fa-spin"></i> Loading terminal...
+            </div>
+            <div style="position: relative;">
+                <div id="clickOverlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 10; cursor: pointer; border-radius: 8px;" onclick="focusTerminal()">
+                    <div style="text-align: center; color: white;">
+                        <i class="fas fa-mouse-pointer" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <h3>Click to Activate Terminal</h3>
+                        <p style="color: var(--text-secondary);">Click anywhere to start typing</p>
+                    </div>
+                </div>
+                <iframe id="terminalFrame" src="http://192.168.0.101:7682" 
+                        style="width: 100%; height: 600px; border: 2px solid var(--neon-blue); border-radius: 8px; background: #000;"
+                        onload="terminalLoaded()" onerror="terminalError()" allow="fullscreen">
+                </iframe>
+            </div>
+        </div>
+        
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">
+            <i class="fas fa-server"></i> VM IP: 192.168.0.101 | SSH Port: 22 | Web Terminal Port: 7682
+        </p>
+    </div>
+    
+    <script>
+    function toggleTerminal() {
+        const terminal = document.getElementById('embeddedTerminal');
+        const toggleText = document.getElementById('terminalToggleText');
+        if (terminal.style.display === 'none') {
+            terminal.style.display = 'block';
+            toggleText.textContent = 'Hide Embedded Terminal';
+        } else {
+            terminal.style.display = 'none';
+            toggleText.textContent = 'Show Embedded Terminal';
+        }
+    }
+    
+    function focusTerminal() {
+        const overlay = document.getElementById('clickOverlay');
+        const iframe = document.getElementById('terminalFrame');
+        overlay.style.display = 'none';
+        iframe.focus();
+        iframe.contentWindow.focus();
+    }
+    
+    function terminalLoaded() {
+        const status = document.getElementById('terminalStatus');
+        setTimeout(() => {
+            status.style.display = 'none';
+        }, 1000);
+    }
+    
+    function terminalError() {
+        const status = document.getElementById('terminalStatus');
+        status.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: #ff6b6b;"></i> Terminal not available. Please follow setup instructions above.';
+    }
+    
+    function testConnection() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+        btn.disabled = true;
+        
+        fetch('http://192.168.0.101:7682')
+            .then(response => {
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Connected!';
+                btn.style.background = 'var(--neon-green)';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 2000);
+            })
+            .catch(error => {
+                btn.innerHTML = '<i class="fas fa-times-circle"></i> Not Available';
+                btn.style.background = '#ff6b6b';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 2000);
+            });
+    }
+    </script>
+
+    {% if result %}
+        <div class="result-display {% if result.is_successful %}result-success{% else %}result-failed{% endif %}">
+            <div class="result-title">
+                {% if result.is_successful %}<i class="fas fa-check-circle"></i> Privilege Escalated!{% else %}<i class="fas fa-times-circle"></i> Escalation Failed{% endif %}
+            </div>
+            
+            <p style="margin: 1rem 0; color: var(--text-secondary);">
+                {{ result.feedback }}
+            </p>
+            
+            <div class="result-details">
+                <div class="result-item">
+                    <div class="result-item-label">Risk Score</div>
+                    <div class="result-item-value">{{ "%.1f"|format(result.risk_score) }}%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">Performance Score</div>
+                    <div class="result-item-value">{{ "%.1f"|format(result.performance_score) }}%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">Total Attempts</div>
+                    <div class="result-item-value">{{ result.attempts }}</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="card">
+        <div class="card-header"><i class="fas fa-lightbulb"></i> Hints</div>
+        <ul style="color: var(--text-secondary); margin-left: 1.5rem;">
+            <li>Privilege escalation gains higher access than originally granted</li>
+            <li>Linux: sudo, su, SUID binaries, kernel exploits</li>
+            <li>Windows: UAC bypass, token manipulation, service exploits</li>
+            <li>Defense: Principle of least privilege, proper permissions</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

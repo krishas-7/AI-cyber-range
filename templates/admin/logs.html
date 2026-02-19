@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Logs - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('admin_dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE - ADMIN</a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_users') }}">Users</a>
+            <a href="{{ url_for('admin_logs') }}">Logs</a>
+            <span style="color: var(--text-secondary);">Admin: {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-clipboard-list"></i> Activity Logs</h1>
+    
+    <div class="card">
+        <div class="card-header">Recent Activities (Last 100)</div>
+        
+        {% if logs|length > 0 %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Lab ID</th>
+                            <th>Action Type</th>
+                            <th>Result</th>
+                            <th>Risk Level</th>
+                            <th>IP Address</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>{{ log.log_id }}</td>
+                                <td>{{ log.username }}</td>
+                                <td>{{ log.lab_id }}</td>
+                                <td>{{ log.action_type }}</td>
+                                <td>
+                                    <span class="badge {% if log.result == 'success' %}badge-success{% else %}badge-danger{% endif %}">
+                                        {{ log.result|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if log.risk_level == 'high' %}badge-danger{% elif log.risk_level == 'medium' %}badge-warning{% else %}badge-info{% endif %}">
+                                        {{ log.risk_level|upper }}
+                                    </span>
+                                </td>
+                                <td>{{ log.ip_address }}</td>
+                                <td>{{ log.timestamp }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-secondary); padding: 1rem;">No activity logs found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,806 @@
+{% extends "base.html" %}
+
+{% block title %}Brute Force Lab - AI Cyber Range{% endblock %}
+
+{% block content %}
+<style>
+    .brute-lab-wrapper {
+        background: linear-gradient(135deg, #0F1419 0%, #1A1F2E 100%);
+        min-height: 100vh;
+        padding: 0;
+    }
+    
+    .lab-navbar {
+        background: rgba(26, 31, 46, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 2px solid #00D4FF;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .lab-title {
+        font-size: 1.3rem;
+        color: #00D4FF;
+        font-weight: bold;
+    }
+    
+    .lab-nav-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .lab-btn {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid #00D4FF;
+        color: #00D4FF;
+        padding: 0.5rem 1.2rem;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    
+    .lab-btn:hover {
+        background: rgba(0, 212, 255, 0.2);
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+    
+    .lab-main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        padding: 2rem;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+    
+    /* Browser Window */
+    .browser-mockup {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        height: fit-content;
+    }
+    
+    .browser-chrome {
+        background: #FFFFFF;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid #E0E0E0;
+    }
+    
+    .browser-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: auto;
+        order: 2;
+    }
+    
+    .browser-btn {
+        width: 12px;
+        height: 12px;
+        border: 1px solid #999;
+        background: #FFF;
+        position: relative;
+    }
+    
+    .btn-minimize {
+        border-color: #999;
+    }
+    
+    .btn-minimize:after {
+        content: '';
+        position: absolute;
+        bottom: 3px;
+        left: 2px;
+        right: 2px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-maximize {
+        border-color: #999;
+    }
+    
+    .btn-maximize:after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        border: 1px solid #000;
+        border-bottom-width: 2px;
+    }
+    
+    .btn-close {
+        border-color: #999;
+    }
+    
+    .btn-close:before,
+    .btn-close:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-close:before {
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+    
+    .btn-close:after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    
+    .browser-addressbar {
+        flex: 1;
+        background: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: #333;
+        border: 1px solid #C1C3C6;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .lock-icon {
+        color: #28CA42;
+        font-size: 0.85rem;
+    }
+    
+    /* Admin Panel Login */
+    .admin-site {
+        background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+        min-height: 600px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    
+    .admin-login-box {
+        background: white;
+        border-radius: 16px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+    
+    .admin-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .admin-title {
+        color: #2C3E50;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-subtitle {
+        color: #7F8C8D;
+        font-size: 0.95rem;
+    }
+    
+    .form-group-admin {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label-admin {
+        display: block;
+        color: #2C3E50;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .form-input-admin {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #E0E0E0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+    
+    .form-input-admin:focus {
+        outline: none;
+        border-color: #3498DB;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .btn-admin-login {
+        width: 100%;
+        background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
+        color: white;
+        padding: 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-admin-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+    }
+    
+    .error-box {
+        background: #FFEBEE;
+        border: 1px solid #FFCDD2;
+        border-left: 4px solid #F44336;
+        color: #C62828;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: shake 0.5s;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .success-box {
+        background: #E8F5E9;
+        border: 1px solid #C8E6C9;
+        border-left: 4px solid #4CAF50;
+        color: #2E7D32;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: scaleIn 0.5s;
+    }
+    
+    @keyframes scaleIn {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    
+    .attempts-counter {
+        text-align: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #E0E0E0;
+        color: #7F8C8D;
+        font-size: 0.85rem;
+    }
+    
+    /* Attack Console */
+    .attack-console {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .console-window {
+        background: #0A0E13;
+        border: 2px solid #00FF88;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 255, 136, 0.2);
+    }
+    
+    .console-header {
+        background: #1A1F2E;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #00FF88;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .console-title {
+        color: #00FF88;
+        font-weight: bold;
+        font-size: 0.95rem;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .console-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: #00FF88;
+    }
+    
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #00FF88;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; box-shadow: 0 0 10px #00FF88; }
+        50% { opacity: 0.5; box-shadow: 0 0 5px #00FF88; }
+    }
+    
+    .console-content {
+        padding: 1.5rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        max-height: 400px;
+        overflow-y: auto;
+        color: #00FF88;
+        line-height: 1.6;
+    }
+    
+    .console-line {
+        margin-bottom: 0.5rem;
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .console-prompt {
+        color: #00D4FF;
+    }
+    
+    .console-success {
+        color: #00FF88;
+        font-weight: bold;
+    }
+    
+    .console-error {
+        color: #FF6B6B;
+    }
+    
+    .console-info {
+        color: #FFB800;
+    }
+    
+    .console-content::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .console-content::-webkit-scrollbar-track {
+        background: #0A0E13;
+    }
+    
+    .console-content::-webkit-scrollbar-thumb {
+        background: #00FF88;
+        border-radius: 4px;
+    }
+    
+    /* Instructions Panel */
+    .instruction-card {
+        background: rgba(26, 31, 46, 0.8);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .instruction-header {
+        color: #00D4FF;
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .instruction-content {
+        color: #B8BCC8;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+    
+    .password-list {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 6px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .password-item {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 184, 0, 0.3);
+        color: #FFB800;
+        padding: 0.6rem 0.8rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        margin: 0.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .hint-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .hint-list li {
+        padding: 0.6rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+        color: #B8BCC8;
+    }
+    
+    .hint-list li:before {
+        content: "▸";
+        position: absolute;
+        left: 0;
+        color: #00FF88;
+        font-weight: bold;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-box {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        padding: 1rem;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        color: #00FF88;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .stat-label {
+        color: #B8BCC8;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+    
+    @media (max-width: 1200px) {
+        .lab-main {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="brute-lab-wrapper">
+    <div class="lab-navbar">
+        <div class="lab-title">
+            🔓 Brute Force Attack Lab - Password Cracking
+        </div>
+        <div class="lab-nav-links">
+            <span style="color: #B8BCC8;">{{ session.username }}</span>
+            <a href="{{ url_for('labs_page') }}" class="lab-btn">← Back to Labs</a>
+            <a href="{{ url_for('logout') }}" class="lab-btn">Logout</a>
+        </div>
+    </div>
+    
+    <!-- Password Configuration Panel -->
+    <div style="padding: 1.5rem 2rem; background: rgba(0, 212, 255, 0.05); border-bottom: 1px solid rgba(0, 212, 255, 0.2);">
+        <div style="max-width: 1600px; margin: 0 auto;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                <h3 style="color: #00D4FF; margin: 0; font-size: 1.1rem;">
+                    <i class="fas fa-cog"></i> Lab Configuration
+                </h3>
+                <button onclick="toggleConfig()" class="lab-btn" style="font-size: 0.9rem;">
+                    <i class="fas fa-edit"></i> Set Target Passwords
+                </button>
+            </div>
+            
+            <div id="configPanel" style="display: none; background: rgba(26, 31, 46, 0.8); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(0, 212, 255, 0.3);">
+                <p style="color: #B8BCC8; margin-bottom: 1rem; font-size: 0.95rem;">
+                    <i class="fas fa-info-circle"></i> Set the passwords that will be considered "correct" for this lab. Enter multiple passwords separated by commas.
+                </p>
+                <div style="display: flex; gap: 1rem; align-items: end;">
+                    <div style="flex: 1;">
+                        <label style="color: #00D4FF; display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            Target Passwords (comma-separated):
+                        </label>
+                        <input type="text" id="targetPasswords" 
+                               placeholder="e.g., admin, password, 123456, admin123"
+                               style="width: 100%; padding: 0.75rem; background: #0F1419; border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 6px; color: #fff; font-family: 'Courier New', monospace;">
+                    </div>
+                    <button onclick="savePasswords()" class="lab-btn" style="padding: 0.75rem 1.5rem; background: rgba(0, 255, 136, 0.2); border-color: #00FF88; color: #00FF88;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+                <div id="configMessage" style="margin-top: 1rem; padding: 0.75rem; border-radius: 6px; display: none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="lab-main">
+        <!-- Target Login Page -->
+        <div>
+            <div class="browser-mockup">
+                <div class="browser-chrome">
+                    <div class="browser-addressbar">
+                        <span class="lock-icon"></span>
+                        <span>https://corporate-portal.com/admin</span>
+                    </div>
+                    <div class="browser-buttons">
+                        <div class="browser-btn btn-minimize"></div>
+                        <div class="browser-btn btn-maximize"></div>
+                        <div class="browser-btn btn-close"></div>
+                    </div>
+                </div>
+                
+                <div class="admin-site">
+                    <div class="admin-login-box">
+                        <div class="admin-header">
+                            <div class="admin-icon">🔐</div>
+                            <div class="admin-title">Admin Portal</div>
+                            <div class="admin-subtitle">Restricted Access Only</div>
+                        </div>
+                        
+                        {% if result and result.is_successful %}
+                        <div class="success-box">
+                            <span style="font-size: 1.2rem;">✓</span>
+                            <div>
+                                <strong>Access Granted!</strong><br>
+                                Password successfully cracked in {{ result.attempts }} attempts.
+                            </div>
+                        </div>
+                        {% elif result and not result.is_successful %}
+                        <div class="error-box">
+                            <span style="font-size: 1.2rem;">⚠</span>
+                            <div>
+                                <strong>Access Denied</strong><br>
+                                Invalid password. Try again.
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <form action="{{ url_for('lab', lab_type='brute_force') }}" method="post">
+                            <div class="form-group-admin">
+                                <label class="form-label-admin">Username</label>
+                                <input type="text" class="form-input-admin" 
+                                       value="admin" disabled>
+                            </div>
+                            
+                            <div class="form-group-admin">
+                                <label class="form-label-admin">Password</label>
+                                <input type="password" name="userInput" class="form-input-admin" 
+                                       placeholder="Enter password" required autocomplete="off">
+                            </div>
+                            
+                            <button type="submit" class="btn-admin-login">
+                                Sign In
+                            </button>
+                        </form>
+                        
+                        {% if result %}
+                        <div class="attempts-counter">
+                            🔄 Login Attempts: {{ result.attempts }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attack Console & Instructions -->
+        <div class="attack-console">
+            <div class="console-window">
+                <div class="console-header">
+                    <div class="console-title">BRUTE FORCE ATTACK CONSOLE</div>
+                    <div class="console-status">
+                        <span class="status-dot"></span>
+                        <span>ACTIVE</span>
+                    </div>
+                </div>
+                <div class="console-content">
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Initializing brute force attack...
+                    </div>
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Target: https://corporate-portal.com/admin
+                    </div>
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Username: admin
+                    </div>
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Attack method: Dictionary-based password guessing
+                    </div>
+                    <div class="console-line">
+                        <span class="console-info">[!]</span> Loading common password wordlist...
+                    </div>
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Ready to attack. Submit passwords manually.
+                    </div>
+                    
+                    {% if result %}
+                    <div class="console-line" style="margin-top: 1rem; border-top: 1px solid #00FF88; padding-top: 1rem;">
+                        <span class="console-prompt">[*]</span> Attempt #{{ result.attempts }}
+                    </div>
+                    {% if result.is_successful %}
+                    <div class="console-line console-success">
+                        <span>[✓]</span> PASSWORD CRACKED!
+                    </div>
+                    <div class="console-line console-success">
+                        <span>[+]</span> Valid credentials found: admin:[REDACTED]
+                    </div>
+                    <div class="console-line console-success">
+                        <span>[+]</span> Access granted to admin panel
+                    </div>
+                    <div class="console-line">
+                        <span class="console-info">[!]</span> {{ result.feedback }}
+                    </div>
+                    {% else %}
+                    <div class="console-line console-error">
+                        <span>[✗]</span> Authentication failed
+                    </div>
+                    <div class="console-line">
+                        <span class="console-info">[!]</span> {{ result.feedback }}
+                    </div>
+                    <div class="console-line">
+                        <span class="console-prompt">[*]</span> Continuing attack...
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🎯 Lab Objective
+                </div>
+                <div class="instruction-content">
+                    Perform a brute force attack on the admin login by trying common passwords. The goal is to crack the password through systematic guessing.
+                </div>
+            </div>
+            
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🤖 Need Help?
+                </div>
+                <div class="instruction-content">
+                    Don't know where to start? Ask the AI Assistant for guidance on brute force attacks. The AI will help you understand password cracking strategies and common password patterns.
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 6px;">
+                        <div style="color: #00FF88; font-weight: bold; margin-bottom: 0.5rem;">💡 Ask the AI Assistant:</div>
+                        <div style="color: #B8BCC8; font-size: 0.9rem; line-height: 1.6;">
+                            • "How do brute force attacks work?"<br>
+                            • "What are common weak passwords?"<br>
+                            • "Give me a hint for password cracking"
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if result %}
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    📊 Attack Statistics
+                </div>
+                <div class="instruction-content">
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ result.attempts }}</div>
+                            <div class="stat-label">ATTEMPTS</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ "%.0f"|format(result.risk_score) }}%</div>
+                            <div class="stat-label">RISK</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ "%.0f"|format(result.performance_score) }}%</div>
+                            <div class="stat-label">SCORE</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleConfig() {
+    const panel = document.getElementById('configPanel');
+    if (panel.style.display === 'none') {
+        panel.style.display = 'block';
+        loadCurrentPasswords();
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+function loadCurrentPasswords() {
+    fetch('/lab/config/brute_force/target_passwords')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('targetPasswords').value = data.value;
+            }
+        })
+        .catch(error => console.error('Error loading passwords:', error));
+}
+
+function savePasswords() {
+    const passwords = document.getElementById('targetPasswords').value.trim();
+    
+    if (!passwords) {
+        showMessage('Please enter at least one password', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('lab_type', 'brute_force');
+    formData.append('config_key', 'target_passwords');
+    formData.append('config_value', passwords);
+    
+    fetch('/lab/config', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage('Passwords saved successfully! You can now test the brute force attack.', 'success');
+        } else {
+            showMessage('Error: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showMessage('Error saving passwords: ' + error, 'error');
+    });
+}
+
+function showMessage(message, type) {
+    const msgDiv = document.getElementById('configMessage');
+    msgDiv.style.display = 'block';
+    msgDiv.textContent = message;
+    
+    if (type === 'success') {
+        msgDiv.style.background = 'rgba(0, 255, 136, 0.2)';
+        msgDiv.style.border = '1px solid #00FF88';
+        msgDiv.style.color = '#00FF88';
+    } else {
+        msgDiv.style.background = 'rgba(255, 107, 107, 0.2)';
+        msgDiv.style.border = '1px solid #FF6B6B';
+        msgDiv.style.color = '#FF6B6B';
+    }
+    
+    setTimeout(() => {
+        msgDiv.style.display = 'none';
+    }, 5000);
+}
+</script>
+
+{% endblock %}

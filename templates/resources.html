@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Resources - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--primary); margin-bottom: 2rem;"><i class="fas fa-book"></i> Learning Resources</h1>
+    
+    <!-- Add Resource Button -->
+    <button onclick="toggleAddForm()" class="btn btn-primary" style="margin-bottom: 2rem;">
+        <i class="fas fa-plus"></i> Add New Video Resource
+    </button>
+    
+    <!-- Add Resource Form -->
+    <div id="addResourceForm" style="display: none; margin-bottom: 2rem;">
+        <div class="card">
+            <div class="card-header">Add New Video Resource</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_resource') }}" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="title">Video Title *</label>
+                        <input type="text" id="title" name="title" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Choose Video Source:</label>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="video_source" value="youtube" checked onchange="toggleVideoSource()">
+                                <span>YouTube URL</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="video_source" value="upload" onchange="toggleVideoSource()">
+                                <span>Upload Video File</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div id="youtubeSection" class="form-group">
+                        <label for="video_url">YouTube URL</label>
+                        <input type="url" id="video_url" name="video_url" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+                        <small style="color: var(--text-secondary);">Paste any YouTube video URL</small>
+                    </div>
+                    
+                    <div id="uploadSection" class="form-group" style="display: none;">
+                        <label for="video_file">Upload Video File</label>
+                        <input type="file" id="video_file" name="video_file" class="form-control" accept="video/*">
+                        <small style="color: var(--text-secondary);">Allowed: MP4, AVI, MOV, WMV, FLV, MKV, WEBM</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="general">General</option>
+                            <option value="sql_injection">SQL Injection</option>
+                            <option value="xss">XSS</option>
+                            <option value="brute_force">Brute Force</option>
+                            <option value="privilege_escalation">Privilege Escalation</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">Add Resource</button>
+                        <button type="button" onclick="toggleAddForm()" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resources Grid -->
+    <div class="resources-grid">
+        {% for resource in resources %}
+        <div class="video-card">
+            <div class="video-wrapper">
+                {% if resource.video_type == 'upload' %}
+                <video 
+                    controls 
+                    style="width: 100%; height: 100%; border-radius: 8px;"
+                    src="{{ url_for('serve_video', resource_id=resource.resource_id) }}">
+                    Your browser does not support the video tag.
+                </video>
+                {% else %}
+                <iframe 
+                    src="{{ resource.video_url }}" 
+                    style="width: 100%; height: 100%; border: none; border-radius: 8px;"
+                    allowfullscreen>
+                </iframe>
+                {% endif %}
+            </div>
+            
+            <div class="video-info">
+                <h3 class="video-title">{{ resource.title }}</h3>
+                
+                {% if resource.description %}
+                <p class="video-description">{{ resource.description }}</p>
+                {% endif %}
+                
+                <div class="video-footer">
+                    <span class="video-category">
+                        {% if resource.category == 'sql_injection' %}<i class="fas fa-database"></i>
+                        {% elif resource.category == 'xss' %}<i class="fas fa-code"></i>
+                        {% elif resource.category == 'brute_force' %}<i class="fas fa-key"></i>
+                        {% elif resource.category == 'privilege_escalation' %}<i class="fas fa-user-shield"></i>
+                        {% else %}<i class="fas fa-video"></i>{% endif %}
+                        {{ resource.category|replace('_', ' ')|title }}
+                    </span>
+                    {% if resource.user_id == session.user_id %}
+                    <form method="POST" action="{{ url_for('delete_resource', resource_id=resource.resource_id) }}" style="margin: 0;">
+                        <button type="submit" class="btn-delete" onclick="return confirm('Delete this resource?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if resources|length == 0 %}
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 3rem;">
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                No resources yet. Click "Add New Video Resource" to get started!
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        color: var(--primary) !important;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--darker-bg) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 0.5rem;
+        color: var(--text-primary) !important;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary) !important;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        font-family: inherit;
+    }
+    
+    select.form-control {
+        cursor: pointer;
+    }
+    
+    select.form-control option {
+        background: var(--card-bg);
+        color: var(--text-primary);
+    }
+    
+    input[type="radio"] {
+        cursor: pointer;
+    }
+    
+    .form-group small {
+        color: var(--text-muted) !important;
+        font-size: 0.85rem;
+    }
+    
+    /* Compact Video Grid */
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .video-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+    
+    .video-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 212, 255, 0.15);
+        border-color: var(--primary);
+    }
+    
+    .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        background: var(--darker-bg);
+    }
+    
+    .video-wrapper iframe,
+    .video-wrapper video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+    
+    .video-info {
+        padding: 1rem;
+    }
+    
+    .video-title {
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem 0;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .video-description {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        margin: 0 0 0.75rem 0;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .video-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    
+    .video-category {
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    
+    .btn-delete {
+        background: transparent;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 0.4rem 0.6rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-delete:hover {
+        background: var(--danger);
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .resources-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+    }
+</style>
+
+<script>
+    function toggleAddForm() {
+        const form = document.getElementById('addResourceForm');
+        if (form.style.display === 'none') {
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            form.style.display = 'none';
+        }
+    }
+    
+    function toggleVideoSource() {
+        const youtubeSection = document.getElementById('youtubeSection');
+        const uploadSection = document.getElementById('uploadSection');
+        const videoSource = document.querySelector('input[name="video_source"]:checked').value;
+        
+        if (videoSource === 'youtube') {
+            youtubeSection.style.display = 'block';
+            uploadSection.style.display = 'none';
+            document.getElementById('video_url').required = true;
+            document.getElementById('video_file').required = false;
+        } else {
+            youtubeSection.style.display = 'none';
+            uploadSection.style.display = 'block';
+            document.getElementById('video_url').required = false;
+            document.getElementById('video_file').required = true;
+        }
+    }
+</script>
+{% endblock %}

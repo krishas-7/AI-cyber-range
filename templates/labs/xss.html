@@ -1,0 +1,795 @@
+{% extends "base.html" %}
+
+{% block title %}XSS Lab - AI Cyber Range{% endblock %}
+
+{% block content %}
+<style>
+    .xss-lab-wrapper {
+        background: linear-gradient(135deg, #0F1419 0%, #1A1F2E 100%);
+        min-height: 100vh;
+        padding: 0;
+    }
+    
+    .lab-navbar {
+        background: rgba(26, 31, 46, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 2px solid #00D4FF;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .lab-title {
+        font-size: 1.3rem;
+        color: #00D4FF;
+        font-weight: bold;
+    }
+    
+    .lab-nav-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .lab-btn {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid #00D4FF;
+        color: #00D4FF;
+        padding: 0.5rem 1.2rem;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    
+    .lab-btn:hover {
+        background: rgba(0, 212, 255, 0.2);
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+    
+    .lab-main {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+        padding: 2rem;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+    
+    /* Browser Window */
+    .browser-mockup {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        height: fit-content;
+    }
+    
+    .browser-chrome {
+        background: #FFFFFF;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid #E0E0E0;
+    }
+    
+    .browser-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: auto;
+        order: 2;
+    }
+    
+    .browser-btn {
+        width: 12px;
+        height: 12px;
+        border: 1px solid #999;
+        background: #FFF;
+        position: relative;
+    }
+    
+    .btn-minimize {
+        border-color: #999;
+    }
+    
+    .btn-minimize:after {
+        content: '';
+        position: absolute;
+        bottom: 3px;
+        left: 2px;
+        right: 2px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-maximize {
+        border-color: #999;
+    }
+    
+    .btn-maximize:after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        border: 1px solid #000;
+        border-bottom-width: 2px;
+    }
+    
+    .btn-close {
+        border-color: #999;
+    }
+    
+    .btn-close:before,
+    .btn-close:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 1px;
+        background: #000;
+    }
+    
+    .btn-close:before {
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+    
+    .btn-close:after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    
+    .browser-addressbar {
+        flex: 1;
+        background: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: #333;
+        border: 1px solid #C1C3C6;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .lock-icon {
+        color: #28CA42;
+        font-size: 0.85rem;
+    }
+    
+    /* Social Media Site */
+    .social-site {
+        background: #F5F7FA;
+        min-height: 600px;
+    }
+    
+    .social-header {
+        background: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .social-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #4A90E2;
+    }
+    
+    .social-logo-icon {
+        font-size: 2rem;
+    }
+    
+    .social-nav {
+        display: flex;
+        gap: 2rem;
+        font-size: 0.95rem;
+    }
+    
+    .social-nav a {
+        color: #555;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    
+    .social-nav a:hover {
+        color: #4A90E2;
+    }
+    
+    .social-content {
+        padding: 2rem;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .blog-post {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .post-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .post-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .post-info h3 {
+        color: #333;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .post-meta {
+        color: #999;
+        font-size: 0.85rem;
+    }
+    
+    .post-content {
+        color: #555;
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .post-image {
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+    
+    .post-actions {
+        display: flex;
+        gap: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .post-action {
+        color: #999;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .post-action:hover {
+        color: #4A90E2;
+    }
+    
+    .comments-section {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .comments-header {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 1.5rem;
+    }
+    
+    .comment-form {
+        margin-bottom: 2rem;
+    }
+    
+    .comment-input-wrapper {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .comment-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    
+    .comment-input-box {
+        flex: 1;
+    }
+    
+    .comment-textarea {
+        width: 100%;
+        padding: 0.9rem;
+        border: 2px solid #E1E8ED;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+        transition: all 0.3s;
+    }
+    
+    .comment-textarea:focus {
+        outline: none;
+        border-color: #4A90E2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    }
+    
+    .comment-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    
+    .btn-comment {
+        padding: 0.6rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+    }
+    
+    .btn-post {
+        background: #4A90E2;
+        color: white;
+    }
+    
+    .btn-post:hover {
+        background: #357ABD;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+    
+    .btn-cancel {
+        background: #E1E8ED;
+        color: #555;
+    }
+    
+    .btn-cancel:hover {
+        background: #D1D8DD;
+    }
+    
+    .comments-list {
+        margin-top: 2rem;
+    }
+    
+    .comment-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #F5F7FA;
+    }
+    
+    .comment-item:last-child {
+        border-bottom: none;
+    }
+    
+    .comment-content-wrapper {
+        flex: 1;
+    }
+    
+    .comment-author {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.25rem;
+    }
+    
+    .comment-time {
+        color: #999;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .comment-text {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+    }
+    
+    .comment-actions-bar {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .comment-action-btn {
+        color: #999;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .comment-action-btn:hover {
+        color: #4A90E2;
+    }
+    
+    /* Success Alert */
+    .xss-success-alert {
+        background: #D4EDDA;
+        border: 2px solid #28A745;
+        border-left: 6px solid #28A745;
+        color: #155724;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        animation: slideDown 0.5s ease;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .xss-success-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .xss-success-message {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    
+    /* Instructions Panel */
+    .instructions-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .instruction-card {
+        background: rgba(26, 31, 46, 0.8);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .instruction-header {
+        color: #00D4FF;
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .instruction-content {
+        color: #B8BCC8;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+    
+    .hint-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .hint-list li {
+        padding: 0.6rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+        color: #B8BCC8;
+    }
+    
+    .hint-list li:before {
+        content: "▸";
+        position: absolute;
+        left: 0;
+        color: #00FF88;
+        font-weight: bold;
+    }
+    
+    .payload-examples {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 6px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .payload-item {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        color: #00FF88;
+        padding: 0.6rem 0.8rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        margin: 0.5rem 0;
+        word-break: break-all;
+    }
+    
+    .stats-display {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-box {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        padding: 1rem;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        color: #00FF88;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .stat-label {
+        color: #B8BCC8;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+    
+    @media (max-width: 1200px) {
+        .lab-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .instructions-panel {
+            order: -1;
+        }
+    }
+</style>
+
+<div class="xss-lab-wrapper">
+    <div class="lab-navbar">
+        <div class="lab-title">
+            💉 Cross-Site Scripting (XSS) Lab - Web Security
+        </div>
+        <div class="lab-nav-links">
+            <span style="color: #B8BCC8;">{{ session.username }}</span>
+            <a href="{{ url_for('labs_page') }}" class="lab-btn">← Back to Labs</a>
+            <a href="{{ url_for('logout') }}" class="lab-btn">Logout</a>
+        </div>
+    </div>
+    
+    <div class="lab-main">
+        <!-- Vulnerable Social Media Site -->
+        <div>
+            <div class="browser-mockup">
+                <div class="browser-chrome">
+                    <div class="browser-addressbar">
+                        <span class="lock-icon"></span>
+                        <span>https://socialconnect.com/post/12345</span>
+                    </div>
+                    <div class="browser-buttons">
+                        <div class="browser-btn btn-minimize"></div>
+                        <div class="browser-btn btn-maximize"></div>
+                        <div class="browser-btn btn-close"></div>
+                    </div>
+                </div>
+                
+                <div class="social-site">
+                    <div class="social-header">
+                        <div class="social-logo">
+                            <span class="social-logo-icon"></span>
+                            <span>SocialConnect</span>
+                        </div>
+                        <div class="social-nav">
+                            <a href="#">Home</a>
+                            <a href="#">Explore</a>
+                            <a href="#">Notifications</a>
+                            <a href="#">Profile</a>
+                        </div>
+                    </div>
+                    
+                    <div class="social-content">
+                        {% if result and result.is_successful %}
+                        <div class="xss-success-alert">
+                            <div class="xss-success-title">
+                                ✓ XSS Attack Successful!
+                            </div>
+                            <div class="xss-success-message">
+                                {{ result.feedback }}<br><br>
+                                <strong>Impact:</strong> Your malicious script would execute in every user's browser who views this page. This could steal cookies, session tokens, or perform actions on behalf of users.
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="blog-post">
+                            <div class="post-header">
+                                <div class="post-avatar">JD</div>
+                                <div class="post-info">
+                                    <h3>John Doe</h3>
+                                    <div class="post-meta">Posted 2 hours ago • Public</div>
+                                </div>
+                            </div>
+                            
+                            <div class="post-content">
+                                Just launched my new web application! 🚀 It's a social platform where users can share their thoughts and connect with others. Check it out and let me know what you think in the comments below!
+                            </div>
+                            
+                            <div class="post-image">
+                                🌐
+                            </div>
+                            
+                            <div class="post-actions">
+                                <div class="post-action">👍 Like (42)</div>
+                                <div class="post-action">💬 Comment (8)</div>
+                                <div class="post-action">🔄 Share</div>
+                            </div>
+                        </div>
+                        
+                        <div class="comments-section">
+                            <div class="comments-header">
+                                Comments (8)
+                            </div>
+                            
+                            <div class="comment-form">
+                                <form action="{{ url_for('lab', lab_type='xss') }}" method="post">
+                                    <div class="comment-input-wrapper">
+                                        <div class="comment-avatar">U</div>
+                                        <div class="comment-input-box">
+                                            <textarea name="userInput" class="comment-textarea" 
+                                                      placeholder="Write a comment..." required></textarea>
+                                            <div class="comment-actions">
+                                                <button type="button" class="btn-comment btn-cancel">Cancel</button>
+                                                <button type="submit" class="btn-comment btn-post">Post Comment</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div class="comments-list">
+                                {% if result and result.user_input %}
+                                <div class="comment-item">
+                                    <div class="comment-avatar">U</div>
+                                    <div class="comment-content-wrapper">
+                                        <div class="comment-author">You</div>
+                                        <div class="comment-time">Just now</div>
+                                        <div class="comment-text">{{ result.user_input|safe }}</div>
+                                        <div class="comment-actions-bar">
+                                            <span class="comment-action-btn">Like</span>
+                                            <span class="comment-action-btn">Reply</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="comment-item">
+                                    <div class="comment-avatar">SA</div>
+                                    <div class="comment-content-wrapper">
+                                        <div class="comment-author">Sarah Anderson</div>
+                                        <div class="comment-time">1 hour ago</div>
+                                        <div class="comment-text">This looks amazing! Can't wait to try it out 🎉</div>
+                                        <div class="comment-actions-bar">
+                                            <span class="comment-action-btn">Like (3)</span>
+                                            <span class="comment-action-btn">Reply</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="comment-item">
+                                    <div class="comment-avatar">MJ</div>
+                                    <div class="comment-content-wrapper">
+                                        <div class="comment-author">Mike Johnson</div>
+                                        <div class="comment-time">45 minutes ago</div>
+                                        <div class="comment-text">Great work! The UI looks really clean and modern.</div>
+                                        <div class="comment-actions-bar">
+                                            <span class="comment-action-btn">Like (5)</span>
+                                            <span class="comment-action-btn">Reply</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="comment-item">
+                                    <div class="comment-avatar">EL</div>
+                                    <div class="comment-content-wrapper">
+                                        <div class="comment-author">Emily Lee</div>
+                                        <div class="comment-time">30 minutes ago</div>
+                                        <div class="comment-text">Congratulations on the launch! 🚀</div>
+                                        <div class="comment-actions-bar">
+                                            <span class="comment-action-btn">Like (2)</span>
+                                            <span class="comment-action-btn">Reply</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions & Hints -->
+        <div class="instructions-panel">
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🎯 Lab Objective
+                </div>
+                <div class="instruction-content">
+                    Exploit the XSS vulnerability in the comment section. The application doesn't properly sanitize user input, allowing you to inject malicious JavaScript that executes in other users' browsers.
+                </div>
+            </div>
+            
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    🤖 Need Help?
+                </div>
+                <div class="instruction-content">
+                    Not sure how to perform XSS attacks? Use the AI Assistant for guidance. The AI will teach you about Cross-Site Scripting and help you craft payloads step by step.
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 6px;">
+                        <div style="color: #00FF88; font-weight: bold; margin-bottom: 0.5rem;">💡 Ask the AI Assistant:</div>
+                        <div style="color: #B8BCC8; font-size: 0.9rem; line-height: 1.6;">
+                            • "What is XSS and how does it work?"<br>
+                            • "How do I inject JavaScript in comments?"<br>
+                            • "Give me a hint for XSS attack"
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if result %}
+            <div class="instruction-card">
+                <div class="instruction-header">
+                    📊 Your Statistics
+                </div>
+                <div class="instruction-content">
+                    <div class="stats-display">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ result.attempts }}</div>
+                            <div class="stat-label">ATTEMPTS</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ "%.0f"|format(result.risk_score) }}%</div>
+                            <div class="stat-label">RISK LEVEL</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

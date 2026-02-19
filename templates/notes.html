@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Notes - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1><i class="fas fa-file-alt"></i> My Notes</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Upload and manage your study materials</p>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Upload Section -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-header"><i class="fas fa-upload"></i> Upload New File</div>
+        <div class="card-body">
+            <form action="{{ url_for('upload_note') }}" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="form-label" for="title">Title (optional):</label>
+                    <input type="text" id="title" name="title" class="form-input" placeholder="Leave blank to use filename">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="category">Category:</label>
+                    <select id="category" name="category" class="form-input">
+                        <option value="general">General</option>
+                        <option value="sql_injection">SQL Injection</option>
+                        <option value="xss">Cross-Site Scripting (XSS)</option>
+                        <option value="brute_force">Brute Force</option>
+                        <option value="privilege_escalation">Privilege Escalation</option>
+                        <option value="resources">Resources</option>
+                        <option value="cheatsheet">Cheat Sheet</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="file">Select File:</label>
+                    <input type="file" id="file" name="file" required style="padding: 0.75rem; background: var(--darker-bg); border: 2px dashed var(--border); border-radius: 0.5rem; color: var(--text-primary); width: 100%; cursor: pointer;">
+                    <small style="color: var(--text-muted); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                        Allowed: PDF, Word, Excel, PowerPoint, Text, CSV, Videos, OpenDocument formats
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload File
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Files List -->
+    <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-folder"></i> Your Files ({{ notes|length }})</h2>
+    
+    {% if notes %}
+        <div class="notes-list">
+            {% for note in notes %}
+            <div class="note-item">
+                <div style="display: flex; align-items: center; gap: 1.5rem; flex: 1;">
+                    <div class="file-icon" style="font-size: 2.5rem; color: var(--primary); min-width: 60px; text-align: center;">
+                        {% if note['file_type'] == 'pdf' %}
+                            <i class="fas fa-file-pdf"></i>
+                        {% elif note['file_type'] in ['doc', 'docx'] %}
+                            <i class="fas fa-file-word"></i>
+                        {% elif note['file_type'] in ['xls', 'xlsx'] %}
+                            <i class="fas fa-file-excel"></i>
+                        {% elif note['file_type'] in ['ppt', 'pptx'] %}
+                            <i class="fas fa-file-powerpoint"></i>
+                        {% elif note['file_type'] == 'txt' %}
+                            <i class="fas fa-file-lines"></i>
+                        {% elif note['file_type'] == 'csv' %}
+                            <i class="fas fa-file-csv"></i>
+                        {% elif note['file_type'] in ['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv', 'webm'] %}
+                            <i class="fas fa-file-video"></i>
+                        {% else %}
+                            <i class="fas fa-file"></i>
+                        {% endif %}
+                    </div>
+                    <div class="note-info">
+                        <h3 class="note-title">{{ note['title'] }}</h3>
+                        <div class="note-details">
+                            <span><i class="fas fa-file"></i> {{ note['filename'] }}</span>
+                            <span><i class="fas fa-hdd"></i> {{ (note['file_size'] / 1024)|round(2) }} KB</span>
+                            <span class="badge badge-info">{{ note['category']|replace('_', ' ')|title }}</span>
+                            <span><i class="fas fa-clock"></i> {{ note['created_at'] }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="note-actions">
+                    <a href="{{ url_for('view_note', note_id=note['note_id']) }}" class="file-action-btn btn-view" title="View">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    {% if note['file_type'] in ['txt', 'csv'] %}
+                    <a href="{{ url_for('edit_note', note_id=note['note_id']) }}" class="file-action-btn btn-edit" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('download_note', note_id=note['note_id']) }}" class="file-action-btn btn-download" title="Download">
+                        <i class="fas fa-download"></i>
+                    </a>
+                    <form action="{{ url_for('delete_note', note_id=note['note_id']) }}" method="POST" style="display: inline; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this file?');">
+                        <button type="submit" class="file-action-btn btn-delete" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">No files uploaded yet</p>
+                <p style="color: var(--text-muted);">Upload your study materials, cheat sheets, or reference documents above!</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

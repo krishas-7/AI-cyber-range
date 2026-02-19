@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('index') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('resources') }}">Resources</a>
+            <a href="{{ url_for('labs_page') }}">Labs</a>
+            <a href="{{ url_for('notes') }}">Notes</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <span style="color: var(--text-secondary);">Welcome, {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-graduation-cap"></i> Certificate of Completion</h1>
+    
+    <!-- Certificate Display -->
+    <div id="certificate-container" style="max-width: 900px; margin: 0 auto;">
+        <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 3px solid var(--neon-blue); border-radius: 15px; padding: 3rem; box-shadow: 0 10px 40px rgba(0, 240, 255, 0.3); position: relative; overflow: hidden;">
+            
+            <!-- Decorative corners -->
+            <div style="position: absolute; top: 20px; left: 20px; width: 60px; height: 60px; border-top: 3px solid var(--neon-blue); border-left: 3px solid var(--neon-blue);"></div>
+            <div style="position: absolute; top: 20px; right: 20px; width: 60px; height: 60px; border-top: 3px solid var(--neon-blue); border-right: 3px solid var(--neon-blue);"></div>
+            <div style="position: absolute; bottom: 20px; left: 20px; width: 60px; height: 60px; border-bottom: 3px solid var(--neon-blue); border-left: 3px solid var(--neon-blue);"></div>
+            <div style="position: absolute; bottom: 20px; right: 20px; width: 60px; height: 60px; border-bottom: 3px solid var(--neon-blue); border-right: 3px solid var(--neon-blue);"></div>
+            
+            <!-- Certificate Content -->
+            <div style="text-align: center; position: relative; z-index: 1;">
+                <!-- Logo/Icon -->
+                <div style="font-size: 4rem; margin-bottom: 1rem;"><i class="fas fa-shield-halved"></i></div>
+                
+                <!-- Title -->
+                <h1 style="color: var(--neon-blue); font-size: 2.5rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 3px;">
+                    Certificate of Completion
+                </h1>
+                
+                <div style="width: 100px; height: 3px; background: linear-gradient(90deg, transparent, var(--neon-blue), transparent); margin: 1.5rem auto;"></div>
+                
+                <!-- Subtitle -->
+                <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">
+                    AI Cyber Range - Intelligent Cybersecurity Training Platform
+                </p>
+                
+                <!-- Recipient -->
+                <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;">
+                    This is to certify that
+                </p>
+                <h2 style="color: #ffffff; font-size: 2.5rem; margin-bottom: 2rem; font-weight: 700; text-transform: uppercase;">
+                    {{ username }}
+                </h2>
+                
+                <!-- Achievement -->
+                <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; max-width: 600px; margin: 0 auto 2rem;">
+                    has successfully completed the comprehensive cybersecurity training program, demonstrating proficiency in identifying and exploiting security vulnerabilities across multiple difficulty levels.
+                </p>
+                
+                <!-- Skills -->
+                <div style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--neon-blue); border-radius: 10px; padding: 1.5rem; margin: 2rem auto; max-width: 700px;">
+                    <p style="color: var(--neon-blue); font-weight: 600; margin-bottom: 1rem; font-size: 1.1rem;">
+                        Skills Mastered:
+                    </p>
+                    <p style="color: var(--text-secondary); line-height: 1.8;">
+                        {{ certificate.skills_mastered }}
+                    </p>
+                </div>
+                
+                <!-- Grade -->
+                <div style="margin: 2rem 0;">
+                    <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;">
+                        Final Grade
+                    </p>
+                    <div style="font-size: 3rem; font-weight: 700; color: #10b981;">
+                        {{ "%.1f"|format(certificate.final_grade) }}%
+                    </div>
+                </div>
+                
+                <!-- Certificate Details -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                    <div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Certificate Number
+                        </p>
+                        <p style="color: var(--neon-blue); font-weight: 600; font-size: 1.1rem; font-family: monospace;">
+                            {{ certificate.certificate_number }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Issue Date
+                        </p>
+                        <p style="color: var(--neon-blue); font-weight: 600; font-size: 1.1rem;">
+                            {% if certificate.issue_date is string %}
+                                {{ certificate.issue_date }}
+                            {% else %}
+                                {{ certificate.issue_date.strftime('%B %d, %Y') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Signature Line -->
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                    <div style="display: inline-block; text-align: center;">
+                        <div style="width: 200px; border-bottom: 2px solid var(--neon-blue); margin-bottom: 0.5rem;"></div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                            AI Cyber Range Platform
+                        </p>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem;">
+                            Authorized Signature
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('download_certificate', certificate_number=certificate.certificate_number) }}" class="btn" style="margin-right: 1rem; background: #10b981;">
+            <i class="fas fa-download"></i> Download PDF
+        </a>
+        <button onclick="window.print()" class="btn" style="margin-right: 1rem;">
+            <i class="fas fa-print"></i> Print Certificate
+        </button>
+        <a href="{{ url_for('assessment') }}" class="btn" style="background: var(--card-bg); color: var(--neon-blue);">
+            Back to Assessment
+        </a>
+    </div>
+    
+    <!-- Print Styles -->
+    <style>
+        @media print {
+            .navbar, .btn, #chatbot-container {
+                display: none !important;
+            }
+            
+            body {
+                background: white;
+            }
+            
+            #certificate-container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            
+            #certificate-container > div {
+                border: 3px solid #00f0ff;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</div>
+
+<style>
+    /* Certificate specific animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    #certificate-container {
+        animation: fadeInUp 0.8s ease;
+    }
+    
+    /* Glow effect for certificate */
+    #certificate-container > div {
+        animation: glow 3s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+        from {
+            box-shadow: 0 10px 40px rgba(0, 240, 255, 0.3);
+        }
+        to {
+            box-shadow: 0 10px 60px rgba(0, 240, 255, 0.5);
+        }
+    }
+</style>
+{% endblock %}

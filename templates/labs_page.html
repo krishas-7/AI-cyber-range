@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Training Labs - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('labs_page') }}"><i class="fas fa-flask"></i> Labs</a>
+            <a href="{{ url_for('resources') }}"><i class="fas fa-video"></i> Resources</a>
+            <a href="{{ url_for('notes') }}"><i class="fas fa-file-alt"></i> Notes</a>
+            <span class="user-info"><i class="fas fa-user"></i> {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--primary); margin-bottom: 2rem;"><i class="fas fa-flask"></i> Training Labs</h1>
+    
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+        Practice your cybersecurity skills with our hands-on training labs. Each lab simulates real-world attack scenarios.
+    </p>
+    
+    <!-- Labs List -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        {% for lab in labs %}
+        <div class="card" style="transition: all 0.3s ease; cursor: pointer;" onclick="window.location.href='{{ url_for('lab', lab_type=lab.lab_type) }}'">
+            <div style="display: flex; align-items: center; gap: 2rem; padding: 1rem;">
+                <!-- Lab Icon -->
+                <div style="font-size: 4rem; flex-shrink: 0;">
+                    {% if lab.lab_type == 'sql_injection' %}<i class="fas fa-database"></i>
+                    {% elif lab.lab_type == 'xss' %}<i class="fas fa-code"></i>
+                    {% elif lab.lab_type == 'brute_force' %}<i class="fas fa-key"></i>
+                    {% elif lab.lab_type == 'phishing' %}<i class="fas fa-envelope"></i>
+                    {% else %}<i class="fas fa-user-shield"></i>{% endif %}
+                </div>
+                
+                <!-- Lab Info -->
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                        <h3 style="color: var(--primary); margin: 0; font-size: 1.5rem;">{{ lab.lab_name }}</h3>
+                        <span class="difficulty-badge difficulty-{{ lab.difficulty }}">
+                            {{ lab.difficulty }}
+                        </span>
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0 1rem 0;">
+                        {{ lab.description }}
+                    </p>
+                    
+                    <!-- Lab Progress -->
+                    {% if lab_progress and lab_progress[lab.lab_id] %}
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center;">
+                        <div>
+                            <div style="display: flex; justify-space-between; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                <span>Progress</span>
+                                <span style="font-weight: 600; color: var(--primary);">{{ "%.0f"|format(lab_progress[lab.lab_id].performance_score) }}%</span>
+                            </div>
+                            <div style="background: var(--darker-bg); height: 8px; border-radius: 4px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, var(--primary), var(--primary-light)); height: 100%; width: {{ lab_progress[lab.lab_id].performance_score }}%; transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                <div>Attempts: <strong style="color: var(--text-primary);">{{ lab_progress[lab.lab_id].attempts }}</strong></div>
+                                <div>Success: <strong style="color: #10b981;">{{ lab_progress[lab.lab_id].successful_attempts }}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div style="padding: 0.75rem; background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; border-radius: 4px;">
+                        <p style="font-size: 0.9rem; color: #f59e0b; margin: 0;">
+                            <i class="fas fa-exclamation-triangle"></i> Not started yet - Click to begin training
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Action Button -->
+                <div style="flex-shrink: 0;">
+                    {% if lab.lab_type == 'phishing' %}
+                    <a href="https://phishing-lab-f814.onrender.com" target="_blank" class="btn btn-primary" style="padding: 0.75rem 1.5rem; white-space: nowrap;" onclick="event.stopPropagation();">
+                        Open Lab →
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('lab', lab_type=lab.lab_type) }}" class="btn btn-primary" style="padding: 0.75rem 1.5rem; white-space: nowrap;" onclick="event.stopPropagation();">
+                        {% if lab_progress and lab_progress[lab.lab_id] %}
+                            Continue →
+                        {% else %}
+                            Start Lab →
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- Phishing Lab (External) -->
+        <div class="card" style="transition: all 0.3s ease; cursor: pointer; border: 2px solid #00D4FF;" onclick="window.open('https://phishing-lab-f814.onrender.com', '_blank')">
+            <div style="display: flex; align-items: center; gap: 2rem; padding: 1rem;">
+                <!-- Lab Icon -->
+                <div style="font-size: 4rem; flex-shrink: 0; color: #00D4FF;">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                
+                <!-- Lab Info -->
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                        <h3 style="color: #00D4FF; margin: 0; font-size: 1.5rem;">Phishing Investigation Lab</h3>
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">
+                            INTERMEDIATE
+                        </span>
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; background: rgba(0, 212, 255, 0.2); color: #00D4FF; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
+                            <i class="fas fa-external-link-alt"></i> EXTERNAL
+                        </span>
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0 1rem 0;">
+                        Investigate realistic phishing emails and learn to identify social engineering attacks. Analyze email headers, suspicious links, and malicious attachments in a safe environment.
+                    </p>
+                    
+                    <div style="padding: 0.75rem; background: rgba(0, 212, 255, 0.1); border-left: 3px solid #00D4FF; border-radius: 4px;">
+                        <p style="font-size: 0.9rem; color: #00D4FF; margin: 0;">
+                            <i class="fas fa-info-circle"></i> This lab opens in a new tab with full interactive phishing scenarios
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Action Button -->
+                <div style="flex-shrink: 0;">
+                    <a href="https://phishing-lab-f814.onrender.com" target="_blank" class="btn btn-primary" style="padding: 0.75rem 1.5rem; white-space: nowrap; background: linear-gradient(135deg, #00D4FF 0%, #0099CC 100%);" onclick="event.stopPropagation();">
+                        Open Lab <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lab Categories -->
+    <div class="card" style="margin-top: 3rem;">
+        <div class="card-header"><i class="fas fa-book"></i> Lab Categories</div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <h4 style="color: #10b981; margin-bottom: 0.5rem;"><span class="badge badge-success">Beginner</span> Beginner</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Perfect for getting started with basic attack techniques.
+                    </p>
+                    <ul style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">
+                        <li>SQL Injection</li>
+                        <li>Brute Force</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #f59e0b; margin-bottom: 0.5rem;"><span class="badge badge-warning">Intermediate</span> Intermediate</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Build on your skills with more complex scenarios.
+                    </p>
+                    <ul style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">
+                        <li>Cross-Site Scripting (XSS)</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="color: #ef4444; margin-bottom: 0.5rem;"><span class="badge badge-danger">Advanced</span> Advanced</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Master advanced techniques and privilege escalation.
+                    </p>
+                    <ul style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">
+                        <li>Privilege Escalation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tips -->
+    <div class="card" style="margin-top: 2rem; background: rgba(37, 99, 235, 0.05); border: 1px solid var(--primary);">
+        <div class="card-header"><i class="fas fa-lightbulb"></i> Tips for Success</div>
+        <div class="card-body">
+            <ul style="color: var(--text-secondary); line-height: 1.8;">
+                <li>Start with beginner labs to build your foundation</li>
+                <li>Use the AI Assistant (bottom right) for hints when stuck</li>
+                <li>Take notes while learning - use the Notes section</li>
+                <li>Watch educational videos in the Resources section</li>
+                <li>Complete all difficulty levels to earn your certificate</li>
+                <li>Check your Assessment page to track progress</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    .difficulty-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .difficulty-beginner {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+    
+    .difficulty-intermediate {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+    
+    .difficulty-advanced {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+</style>
+{% endblock %}

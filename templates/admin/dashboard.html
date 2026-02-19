@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - AI Cyber Range{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="navbar-content">
+        <a href="#" class="navbar-brand"><i class="fas fa-shield-halved"></i> AI CYBER RANGE - ADMIN</a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_users') }}">Users</a>
+            <a href="{{ url_for('admin_logs') }}">Logs</a>
+            <span style="color: var(--text-secondary);">Admin: {{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="color: var(--neon-blue); margin-bottom: 2rem;"><i class="fas fa-cog"></i> Admin Dashboard</h1>
+    
+    <div class="dashboard-grid">
+        <a href="{{ url_for('admin_users') }}" style="text-decoration: none;">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon"><i class="fas fa-users"></i></div>
+                <h3 class="dashboard-card-title">Manage Users</h3>
+                <p class="dashboard-card-description">View and manage all registered users</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('admin_logs') }}" style="text-decoration: none;">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon"><i class="fas fa-clipboard-list"></i></div>
+                <h3 class="dashboard-card-title">Activity Logs</h3>
+                <p class="dashboard-card-description">Monitor all user activities and attacks</p>
+            </div>
+        </a>
+        
+        <div class="dashboard-card">
+            <div class="dashboard-card-icon"><i class="fas fa-chart-bar"></i></div>
+            <h3 class="dashboard-card-title">Analytics</h3>
+            <p class="dashboard-card-description">View platform statistics and metrics</p>
+        </div>
+        
+        <div class="dashboard-card">
+            <div class="dashboard-card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <h3 class="dashboard-card-title">Risk Alerts</h3>
+            <p class="dashboard-card-description">Monitor high-risk activities</p>
+        </div>
+    </div>
+    
+    <div class="card" style="margin-top: 3rem;">
+        <div class="card-header"><i class="fas fa-lock"></i> Admin Controls</div>
+        <p style="color: var(--text-secondary);">
+            As an administrator, you have full access to monitor user activities, 
+            manage accounts, and analyze security training performance across the platform.
+        </p>
+    </div>
+</div>
+{% endblock %}
